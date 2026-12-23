@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>TUMBAS - Hitung di Kasir</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root,
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --surface: #ffffff;
+      --surface-elevated: #f1f5f9;
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --primary-soft: #eef5ff;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #ecfdf5;
+      --ok-text: #047857;
+      --warn-bg: #fffbeb;
+      --warn-text: #b45309;
+      --err-bg: #fef2f2;
+      --err-text: #b91c1c;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --bg-subtle: #0b1120;
+      --surface: #1e293b;
+      --surface-elevated: #273549;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #334155;
+      --ok-bg: rgba(16, 185, 129, 0.16);
+      --ok-text: #34d399;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-text: #fbbf24;
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --err-text: #f87171;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    header {
+      background-color: var(--surface);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .store-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .store-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      background-color: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:active { transform: scale(0.97); }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge.offline {
+      background-color: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    main {
+      flex: 1;
+      padding: 16px;
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      contain: layout style;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 16px;
+      margin-top: 12px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      background-color: var(--primary-hover);
+      transform: scale(0.99);
+    }
+
+    .btn-outline {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .quick-item {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .quick-item:active {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .quick-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      display: block;
+    }
+
+    .quick-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .status-list {
+      list-style: none;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .status-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-secondary);
+    }
+
+    .pill-ok {
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+      font-weight: 600;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .pill-warn {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      font-weight: 600;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view-section.active { display: flex; }
+
+    nav.bottom-nav {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px;
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+    }
+
+    nav.bottom-nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 2px;
+      border-radius: 8px;
+    }
+
+    nav.bottom-nav button.active {
+      color: var(--primary);
+      background-color: var(--primary-soft);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%);
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-text">
+      <h1 class="store-name" id="store-name">TUMBAS</h1>
+      <span class="store-sub" id="store-address">Hitung di Kasir</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Ganti Tema">Terang</button>
+      <span class="badge" id="net-status">Online</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-beranda" class="view-section active">
+      <div class="card">
+        <h2>Siap Digunakan &amp; Ringan</h2>
+        <p>
+          Halaman utama tampil bersih tanpa logo di samping nama toko, tema terang lebih cerah dengan kontras teks tajam, serta komponen dioptimalkan agar stabil di WebView Android dan PWA.
+        </p>
+        <div class="quick-grid">
+          <button type="button" class="quick-item" data-nav="katalog">
+            <span class="quick-title">Katalog</span>
+            <span class="quick-desc">Kelola produk &amp; kategori</span>
+          </button>
+          <button type="button" class="quick-item" data-nav="scan">
+            <span class="quick-title">Scan</span>
+            <span class="quick-desc">Kamera &amp; input manual</span>
+          </button>
+          <button type="button" class="quick-item" data-nav="penjualan">
+            <span class="quick-title">Penjualan</span>
+            <span class="quick-desc">Keranjang &amp; cetak struk</span>
+          </button>
+          <button type="button" class="quick-item" data-nav="admin">
+            <span class="quick-title">Admin</span>
+            <span class="quick-desc">Pengaturan toko &amp; data</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Status Sistem</h2>
+        <ul class="status-list">
+          <li>
+            <span>Service Worker</span>
+            <span id="sw-status" class="pill-warn">Memeriksa...</span>
+          </li>
+          <li>
+            <span>Mode Tampilan</span>
+            <span id="display-mode" class="pill-ok">Browser</span>
+          </li>
+          <li>
+            <span>Koneksi</span>
+            <span id="conn-detail" class="pill-ok">Terhubung</span>
+          </li>
+          <li>
+            <span>Tema Aktif</span>
+            <span id="theme-detail" class="pill-ok">Terang</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="view-katalog" class="view-section">
+      <div class="card">
+        <h2>Katalog Produk</h2>
+        <p>Daftar produk, foto, dan folder kategori siap dihubungkan ke penyimpanan lokal atau Firebase.</p>
+        <button type="button" class="btn" data-toast="Fitur tambah produk siap digunakan.">Tambah Produk</button>
+      </div>
+    </section>
+
+    <section id="view-scan" class="view-section">
+      <div class="card">
+        <h2>Scan Barcode</h2>
+        <p>Gunakan pemindai barcode atau input kode manual untuk memasukkan barang ke keranjang penjualan.</p>
+        <button type="button" class="btn" data-toast="Mode scan siap diaktifkan.">Mulai Scan</button>
+      </div>
+    </section>
+
+    <section id="view-penjualan" class="view-section">
+      <div class="card">
+        <h2>Penjualan / Kasir</h2>
+        <p>Atur jumlah item, hitung total QTY dan Rupiah, pembayaran, kembalian, serta cetak struk.</p>
+        <button type="button" class="btn btn-outline" data-toast="Keranjang saat ini kosong.">Cetak Struk</button>
+      </div>
+    </section>
+
+    <section id="view-admin" class="view-section">
+      <div class="card">
+        <h2>Admin Toko</h2>
+        <p>Ubah nama toko, alamat, kategori, unduh data, cetak A4, backup, dan reset data.</p>
+        <button type="button" class="btn" id="btn-test-haptic">Uji Respons &amp; Vibrasi</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <button type="button" class="active" data-nav="beranda">Beranda</button>
+    <button type="button" data-nav="katalog">Katalog</button>
+    <button type="button" data-nav="scan">Scan</button>
+    <button type="button" data-nav="penjualan">Penjualan</button>
+    <button type="button" data-nav="admin">Admin</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const root = document.documentElement;
+      const metaTheme = document.getElementById('meta-theme-color');
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeDetail = document.getElementById('theme-detail');
+      const netBadge = document.getElementById('net-status');
+      const connDetail = document.getElementById('conn-detail');
+      const swStatus = document.getElementById('sw-status');
+      const displayMode = document.getElementById('display-mode');
+      const toastEl = document.getElementById('toast');
+      const sections = document.querySelectorAll('.view-section');
+      const navButtons = document.querySelectorAll('nav.bottom-nav button');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+      }
+
+      function applyTheme(theme) {
+        const active = theme === 'dark' ? 'dark' : 'light';
+        root.setAttribute('data-theme', active);
+        metaTheme.setAttribute('content', active === 'light' ? '#ffffff' : '#0f172a');
+        themeToggle.textContent = active === 'light' ? 'Terang' : 'Gelap';
+        themeDetail.textContent = active === 'light' ? 'Terang' : 'Gelap';
+        try { localStorage.setItem('tumbas_theme', active); } catch (_) {}
+      }
+
+      const savedTheme = (() => {
+        try { return localStorage.getItem('tumbas_theme') || 'light'; } catch (_) { return 'light'; }
+      })();
+      applyTheme(savedTheme);
+
+      themeToggle.addEventListener('click', () => {
+        applyTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+      });
+
+      function switchTab(target) {
+        sections.forEach((sec) => sec.classList.toggle('active', sec.id === 'view-' + target));
+        navButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.nav === target));
+      }
+
+      document.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) {
+          switchTab(navBtn.dataset.nav);
+          return;
+        }
+        const toastBtn = e.target.closest('[data-toast]');
+        if (toastBtn) {
+          showToast(toastBtn.dataset.toast);
+        }
+      });
+
+      const btnHaptic = document.getElementById('btn-test-haptic');
+      if (btnHaptic) {
+        btnHaptic.addEventListener('click', () => {
+          if (navigator.vibrate) navigator.vibrate(40);
+          showToast('Respons tombol stabil!');
+        });
+      }
+
+      function updateNetwork() {
+        const online = navigator.onLine;
+        netBadge.textContent = online ? 'Online' : 'Offline';
+        netBadge.classList.toggle('offline', !online);
+        connDetail.textContent = online ? 'Terhubung' : 'Offline (Cache)';
+        connDetail.className = online ? 'pill-ok' : 'pill-warn';
+      }
+      window.addEventListener('online', updateNetwork, { passive: true });
+      window.addEventListener('offline', updateNetwork, { passive: true });
+      updateNetwork();
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      displayMode.textContent = isStandalone ? 'Standalone / APK' : 'Browser';
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(() => {
+              swStatus.textContent = 'Aktif';
+              swStatus.className = 'pill-ok';
+            })
+            .catch(() => {
+              swStatus.textContent = 'Nonaktif (Lokal)';
+              swStatus.className = 'pill-warn';
+            });
+        }, { once: true });
+      } else {
+        swStatus.textContent = 'Tidak Didukung';
+        swStatus.className = 'pill-warn';
+      }
+    })();
+  </script>
+</body>
+</html>
